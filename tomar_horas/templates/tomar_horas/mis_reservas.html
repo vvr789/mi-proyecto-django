@@ -1,0 +1,49 @@
+{% extends "tomar_horas/base.html" %}
+<!--
+  ARCHIVO: mis_reservas.html
+  QUÉ HACE: Muestra al usuario logueado el listado de sus propias reservas.
+  La view "mis_reservas" le envía la lista desde la base de datos.
+-->
+
+{% block titulo %}Mis Reservas - Sala de Ensayo{% endblock %}
+
+{% block contenido %}
+
+<h2>Mis Reservas</h2>
+
+<!-- 
+  "reservas" es la variable que nos envía la view.
+  Si el usuario tiene reservas (if), muestra la tabla.
+  Si no tiene (else), muestra un mensaje alternativo.
+-->
+{% if reservas %}
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Hora de inicio</th>
+                <th>Cantidad de horas</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reserva in reservas %}
+            <tr>
+                <td>{{ reserva.fecha }}</td>
+                <td>{{ reserva.hora }}</td>
+                <td>{{ reserva.cantidad_de_horas }} hora(s)</td>
+                <td>{{ reserva.get_estado_reserva_display }}</td>
+                <!-- 
+                  .get_estado_reserva_display es un método automático de Django
+                  que usa los CHOICES del modelo para mostrar el texto legible.
+                  En vez de "pendiente" muestra "Pendiente".
+                -->
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Aún no tienes reservas. <a href="/#reservar">¡Agenda una ahora!</a></p>
+{% endif %}
+
+{% endblock %}

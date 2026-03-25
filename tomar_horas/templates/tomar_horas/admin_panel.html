@@ -1,0 +1,130 @@
+{% extends "tomar_horas/base.html" %}
+<!--
+  ARCHIVO: admin_panel.html
+  QUÉ HACE: Panel de administración personalizado accesible solo para el superusuario.
+  Muestra dos tablas:
+    1. Tabla de Usuarios: con botón para habilitar/deshabilitar
+    2. Tabla de Reservas: con botón de "Confirmar" y botón de "Eliminar"
+       En la columna "Cantidad de horas" se muestra también la hora de término
+       en letra pequeña, calculada automáticamente por el modelo (no guardada en BD).
+-->
+
+{% block titulo %}Panel Administrador - Sala de Ensayo{% endblock %}
+
+{% block contenido %}
+
+<h2>🔧 Panel de Administración</h2>
+
+<!-- ========================================================= -->
+<!-- TABLA 1: USUARIOS REGISTRADOS -->
+<!-- ========================================================= -->
+<h3>Usuarios Registrados</h3>
+
+{% if usuarios %}
+<table border="1" cellpadding="8" cellspacing="0" style="width:100%; margin-bottom:40px;">
+    <thead style="background:#ddd;">
+        <tr>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>WhatsApp</th>
+            <th>Estado</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <!-- Mostramos el número con el prefijo +569 solo en el HTML -->
+            <td>{% if u.whatsapp %}+569 {{ u.whatsapp }}{% else %}—{% endif %}</td>
+            <td>{% if u.estado %}✅ Habilitado{% else %}🔴 Deshabilitado{% endif %}</td>
+            <td>
+                <!-- 
+                  Botón para cambiar el estado del usuario.
+                  El view "cambiar_estado_usuario" recibirá el ID del usuario
+                  y activará o desactivará al usuario según su estado actual.
+                  Se usa un formulario POST por seguridad (no GET para acciones que cambian datos).
+                -->
+                <form method="post" action="/cambiar-estado-usuario/{{ u.id }}/">
+                    {% csrf_token %}
+                    {% if u.estado %}
+                        <button type="submit">Deshabilitar</button>
+                    {% else %}
+                        <button type="submit">Habilitar</button>
+                    {% endif %}
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <p>No hay usuarios registrados.</p>
+{% endif %}
+
+
+<!-- ========================================================= -->
+<!-- TABLA 2: RESERVAS DEL SISTEMA -->
+<!-- ========================================================= -->
+<h3>Reservas del Sistema</h3>
+
+{% if reservas %}
+<table border="1" cellpadding="8" cellspacing="0" style="width:100%;">
+    <thead style="background:#ddd;">
+        <tr>
+            <th>Usuario</th>
+            <th>WhatsApp</th>
+            <th>Fecha</th>
+            <th>Hora de inicio</th>
+            <th>Duración</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reserva in reservas %}
+        <tr>
+            <td>{{ reserva.usuario.username }}</td>
+            <!-- Accedemos al WhatsApp del usuario a través de la relación ForeignKey -->
+            <td>{% if reserva.usuario.whatsapp %}+569 {{ reserva.usuario.whatsapp }}{% else %}—{% endif %}</td>
+            <td>{{ reserva.fecha }}</td>
+            <td>{{ reserva.hora }}</td>
+            <td>
+                <!-- Cantidad de horas en tamaño normal -->
+                {{ reserva.cantidad_de_horas }} hora(s)
+                <!-- 
+                  Hora de término en letra pequeña, justo debajo.
+                  "reserva.hora_termino" llama al @property del modelo Reserva,
+                  que calcula la hora de fin sin guardarla en la BD.
+                  <small> es la etiqueta HTML que hace el texto más pequeño.
+                -->
+                <br><small style="color: #555;">Termina: {{ reserva.hora_termino }}</small>
+            </td>
+            <td>{{ reserva.get_estado_reserva_display }}</td>
+            <td>
+                <!-- Botón CONFIRMAR: solo visible si la reserva está pendiente -->
+                {% if reserva.estado_reserva == 'pendiente' %}
+                <form method="post" action="/confirmar-reserva/{{ reserva.id }}/" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:green; color:white;">✔ Confirmar</button>
+                </form>
+                {% endif %}
+
+                <!-- Botón ELIMINAR: siempre visible para el admin -->
+                <form method="post" action="/eliminar-reserva/{{ reserva.id }}/" style="display:inline;"
+                      onsubmit="return confirm('¿Seguro que quieres eliminar esta reserva?');">
+                    <!-- onsubmit: pide confirmación antes de borrar -->
+                    {% csrf_token %}
+                    <button type="submit" style="background:red; color:white;">✖ Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <p>No hay reservas en el sistema.</p>
+{% endif %}
+
+{% endblock %}

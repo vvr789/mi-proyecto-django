@@ -1,0 +1,53 @@
+{% extends "tomar_horas/base.html" %}
+<!--
+  ARCHIVO: index.html
+  QUÉ HACE: Página principal del sitio.
+  Tiene 2 secciones (Home y Equipamiento) y un footer.
+  NO tiene sub-navbar propio. El navbar global está en base.html.
+  "Reserva Aquí" está en el navbar global y lleva a /reservar/.
+-->
+
+{% block titulo %}Sala de Ensayo{% endblock %}
+
+{% block contenido %}
+
+<!-- ================================================== -->
+<!-- SECCIÓN 1: HOME                                    -->
+<!-- Primera visión del usuario al entrar al sitio.     -->
+<!-- Sin botones por ahora. A futuro: imagen y slogan.  -->
+<!-- ================================================== -->
+<section id="home" style="min-height: 70vh; padding: 60px 24px;">
+    <h1>Sala de Ensayo</h1>
+    <p>Bienvenido/a. Somos una sala de ensayo con todo el equipamiento que necesitas para tu banda.</p>
+    <p>Usa el menú superior para explorar el equipamiento disponible o reservar tu hora directamente.</p>
+    <!-- A futuro: aquí irá imagen de fondo, slogan, y elementos visuales -->
+</section>
+
+<!-- ================================================== -->
+<!-- SECCIÓN 2: EQUIPAMIENTO                            -->
+<!-- Lista del equipamiento disponible en la sala.      -->
+<!-- ================================================== -->
+<section id="equipamiento" style="min-height: 60vh; padding: 60px 24px; background: #f5f5f5;">
+    <h2>Equipamiento</h2>
+    <p>Nuestra sala cuenta con todo lo necesario para tu ensayo:</p>
+    <ul>
+        <li>Batería completa</li>
+        <li>Amplificadores de guitarra y bajo</li>
+        <li>Micrófono y parlante de monitoreo</li>
+        <li>Mezcladora básica</li>
+        <li>Iluminación de ensayo</li>
+        <li>Sala climatizada y acondicionada acústicamente</li>
+    </ul>
+    <!-- A futuro: aquí irán fotos del equipamiento -->
+</section>
+
+<!-- ================================================== -->
+<!-- FOOTER                                             -->
+<!-- Zona inferior con info de la sala.                  -->
+<!-- ================================================== -->
+<footer style="background: #1a1a1a; color: #aaa; padding: 24px; text-align: center;">
+    <p>Sala de Ensayo &mdash; Reservas en línea</p>
+    <!-- A futuro: teléfono, dirección, redes sociales, horarios -->
+</footer>
+
+{% endblock %}

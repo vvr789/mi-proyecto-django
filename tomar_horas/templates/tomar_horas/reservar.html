@@ -1,0 +1,99 @@
+{% extends "tomar_horas/base.html" %}
+<!--
+  ARCHIVO: reservar.html
+  QUÉ HACE: Página propia de reservas.
+  Accesible desde el botón "Reserva Aquí" del navbar.
+  
+  Muestra contenido distinto según el estado del usuario:
+  - Si NO está logueado: botones de iniciar sesión o registrarse
+  - Si está logueado Y habilitado: formulario de reserva
+  - Si está logueado pero deshabilitado: mensaje de error
+-->
+
+{% block titulo %}Reserva tu hora - Sala de Ensayo{% endblock %}
+
+{% block contenido %}
+<div style="padding: 40px 24px; max-width: 600px;">
+
+    <h2>Reserva tu hora</h2>
+
+    {% if user.is_authenticated %}
+
+        {% if user.estado %}
+            <!-- Usuario logueado Y habilitado: mostrar formulario de reserva -->
+            <p>Hola, <strong>{{ user.username }}</strong>. Completa los datos para reservar tu hora de ensayo.</p>
+
+            <!--
+              Formulario de reserva.
+              GET: se carga esta página.
+              POST: se envía a /reservar/ para procesar la reserva.
+              csrf_token: protección obligatoria en todos los formularios POST de Django.
+            -->
+            <form method="post" action="/reservar/">
+                {% csrf_token %}
+
+                <div style="margin-bottom: 16px;">
+                    <label for="fecha"><strong>Fecha del ensayo:</strong></label><br>
+                    <input type="date" id="fecha" name="fecha" required style="padding: 6px; width: 100%; max-width: 300px;">
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label for="hora"><strong>Hora de inicio:</strong></label><br>
+                    <!-- La vista procesa automáticamente el formato HH:MM enviado en el value -->
+                    <select id="hora" name="hora" required style="padding: 6px; width: 100%; max-width: 300px;">
+                        <option value="" disabled selected>Selecciona una hora</option>
+                        <option value="08:00">08:00 AM</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="12:00">12:00 PM (Mediodía)</option>
+                        <option value="13:00">01:00 PM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                        <option value="17:00">05:00 PM</option>
+                        <option value="18:00">06:00 PM</option>
+                        <option value="19:00">07:00 PM</option>
+                        <option value="20:00">08:00 PM</option>
+                        <option value="21:00">09:00 PM</option>
+                        <option value="22:00">10:00 PM</option>
+                        <option value="23:00">11:00 PM</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label for="cantidad_de_horas"><strong>¿Cuántas horas necesitas? (mínimo 1):</strong></label><br>
+                    <input type="number" id="cantidad_de_horas" name="cantidad_de_horas" min="1" max="16" required style="padding: 6px; width: 100px;">
+                </div>
+
+                <button type="submit" style="padding: 10px 24px; background: #1a1a1a; color: white; border: none; cursor: pointer;">
+                    Reservar
+                </button>
+            </form>
+
+        {% else %}
+            <!-- Usuario logueado pero DESHABILITADO -->
+            <div style="padding: 16px; background: #f8d7da; color: #721c24; border-radius: 4px;">
+                <strong>⚠️ Tu cuenta está deshabilitada.</strong>
+                <p>No puedes hacer reservas por el momento. Contacta al administrador de la sala.</p>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <!--
+          Usuario NO logueado.
+          Mostramos opciones para acceder al sistema.
+        -->
+        <p>Para reservar una hora, necesitas tener una cuenta e iniciar sesión.</p>
+
+        <div style="display: flex; gap: 16px; margin-top: 24px;">
+            <a href="/login/" style="padding: 12px 24px; background: #1a1a1a; color: white; text-decoration: none;">
+                Iniciar Sesión
+            </a>
+            <a href="/registro/" style="padding: 12px 24px; border: 2px solid #1a1a1a; color: #1a1a1a; text-decoration: none;">
+                Registrarse
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

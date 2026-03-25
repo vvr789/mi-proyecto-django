@@ -1,0 +1,36 @@
+{% extends "tomar_horas/base.html" %}
+<!--
+  ARCHIVO: login.html
+  QUÉ HACE: Formulario para iniciar sesión.
+  El usuario ingresa su nombre de usuario y contraseña.
+-->
+
+{% block titulo %}Iniciar Sesión - Sala de Ensayo{% endblock %}
+
+{% block contenido %}
+
+<h2>Iniciar Sesión</h2>
+
+<!-- action vacío significa "enviar el formulario a la misma URL" -->
+<!-- El view custom_login manejará el POST -->
+<form method="post" action="/login/">
+    {% csrf_token %}
+
+    <div>
+        <label for="username">Usuario:</label><br>
+        <input type="text" id="username" name="username" required>
+    </div>
+    <br>
+
+    <div>
+        <label for="password">Contraseña (6 dígitos):</label><br>
+        <input type="password" id="password" name="password" required>
+    </div>
+    <br>
+
+    <button type="submit">Ingresar</button>
+</form>
+
+<p>¿No tienes cuenta? <a href="/registro/">Regístrate aquí</a></p>
+
+{% endblock %}
